@@ -445,12 +445,106 @@ document.addEventListener('DOMContentLoaded', function () {
         btn.className = 'fb-text-toggle';
         btn.textContent = 'Leggi tutto';
         btn.setAttribute('aria-expanded', 'false');
-        btn.addEventListener('click', function () {
-            var expanded = textEl.classList.toggle('expanded');
+        textEl.parentNode.insertBefore(btn, textEl.nextSibling);
+    });
+
+    function setFbTextExpanded(textEl, expanded) {
+        textEl.classList.toggle('expanded', expanded);
+        var btn = textEl.nextElementSibling;
+        if (btn && btn.classList.contains('fb-text-toggle')) {
             btn.textContent = expanded ? 'Mostra meno' : 'Leggi tutto';
             btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        }
+    }
+
+    // Delega a livello documento + tap sull'area sfumata: piu' affidabile su mobile
+    document.addEventListener('click', function (e) {
+        var target = e.target;
+        if (!target || !target.closest) return;
+
+        var toggle = target.closest('.fb-text-toggle');
+        if (toggle) {
+            var textEl = toggle.previousElementSibling;
+            if (textEl && textEl.classList.contains('fb-text')) {
+                setFbTextExpanded(textEl, !textEl.classList.contains('expanded'));
+            }
+            return;
+        }
+
+        var clamped = target.closest('.fb-text.is-long:not(.expanded)');
+        if (clamped) {
+            setFbTextExpanded(clamped, true);
+        }
+    });
+
+    /* ------------------------------------------------------------------ */
+    /* 6. SLIDESHOW FOTO MULTIPLE NEI POST FACEBOOK                       */
+    /* ------------------------------------------------------------------ */
+    var slideshows = document.querySelectorAll('[data-slideshow]');
+    slideshows.forEach(function (root) {
+        var track = root.querySelector('.fb-slides');
+        var slides = root.querySelectorAll('.fb-slide');
+        var dots = root.querySelectorAll('.fb-slide-dot');
+        var prevBtn = root.querySelector('.fb-slide-nav.prev');
+        var nextBtn = root.querySelector('.fb-slide-nav.next');
+        var counter = root.querySelector('.fb-slide-counter');
+        if (!track || slides.length < 2) return;
+
+        var current = 0;
+
+        function updateSlide(index) {
+            if (index < 0) index = 0;
+            if (index >= slides.length) index = slides.length - 1;
+            current = index;
+            dots.forEach(function (dot, i) {
+                dot.classList.toggle('active', i === current);
+                if (i === current) dot.setAttribute('aria-current', 'true');
+                else dot.removeAttribute('aria-current');
+            });
+            if (counter) counter.textContent = (current + 1) + ' / ' + slides.length;
+        }
+
+        function goToSlide(index) {
+            if (index < 0) index = slides.length - 1;
+            if (index >= slides.length) index = 0;
+            updateSlide(index);
+            var left = index * track.clientWidth;
+            try {
+                track.scrollTo({ left: left, behavior: 'smooth' });
+            } catch (err) {
+                track.scrollLeft = left;
+            }
+        }
+
+        if (prevBtn) {
+            prevBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                goToSlide(current - 1);
+            });
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                goToSlide(current + 1);
+            });
+        }
+        dots.forEach(function (dot, i) {
+            dot.addEventListener('click', function (e) {
+                e.preventDefault();
+                goToSlide(i);
+            });
         });
-        textEl.parentNode.insertBefore(btn, textEl.nextSibling);
+
+        var scrollTimer = null;
+        track.addEventListener('scroll', function () {
+            clearTimeout(scrollTimer);
+            scrollTimer = setTimeout(function () {
+                var index = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+                updateSlide(index);
+            }, 70);
+        }, { passive: true });
+
+        updateSlide(0);
     });
 
 });

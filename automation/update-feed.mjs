@@ -453,15 +453,32 @@ function renderPost(post, imageFiles) {
         lines.push(`${ind}        </a>`);
         lines.push(`${ind}    </figure>`);
     } else if (images.length > 1) {
-        lines.push(`${ind}    <figure class="fb-photos fb-photos-4">`);
+        // Slideshow orizzontale (swipe su mobile, frecce e pallini)
+        lines.push(`${ind}    <figure class="fb-slideshow" data-slideshow>`);
+        lines.push(`${ind}        <div class="fb-slides-stage">`);
+        lines.push(`${ind}            <div class="fb-slides">`);
         for (const img of images) {
-            lines.push(`${ind}        <a class="fb-photo" href="${img.publicSrc}" data-caption="${escapeHtml(img.caption)}">`);
+            lines.push(`${ind}                <a class="fb-photo fb-slide" href="${img.publicSrc}" data-caption="${escapeHtml(img.caption)}">`);
             lines.push(
-                `${ind}            <img src="${img.publicSrc}" alt="${escapeHtml(img.caption)}" ` +
+                `${ind}                    <img src="${img.publicSrc}" alt="${escapeHtml(img.caption)}" ` +
                 `width="${img.w}" height="${img.h}" loading="lazy" />`
             );
-            lines.push(`${ind}        </a>`);
+            lines.push(`${ind}                </a>`);
         }
+        lines.push(`${ind}            </div>`);
+        lines.push(`${ind}            <button type="button" class="fb-slide-nav prev" aria-label="Foto precedente">&#10094;</button>`);
+        lines.push(`${ind}            <button type="button" class="fb-slide-nav next" aria-label="Foto successiva">&#10095;</button>`);
+        lines.push(`${ind}            <span class="fb-slide-counter" aria-hidden="true">1 / ${images.length}</span>`);
+        lines.push(`${ind}        </div>`);
+        lines.push(`${ind}        <div class="fb-slide-dots" aria-label="Seleziona foto">`);
+        for (let i = 0; i < images.length; i += 1) {
+            lines.push(
+                `${ind}            <button type="button" class="fb-slide-dot${i === 0 ? ' active' : ''}" ` +
+                `data-slide-index="${i}" aria-label="Foto ${i + 1} di ${images.length}"` +
+                `${i === 0 ? ' aria-current="true"' : ''}></button>`
+            );
+        }
+        lines.push(`${ind}        </div>`);
         lines.push(`${ind}    </figure>`);
     }
 
