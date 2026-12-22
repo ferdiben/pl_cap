@@ -527,6 +527,14 @@ article {
     font-size: 16px;
     color: #1c1e21;
 }
+.fb-author a {
+    color: #1c1e21;
+    text-decoration: none;
+}
+.fb-author a:hover {
+    color: #1877f2;
+    text-decoration: underline;
+}
 .fb-date {
     margin-top: 2px;
     font-size: 12.5px;
@@ -537,12 +545,28 @@ article {
     padding: 4px 9px;
     border-radius: 999px;
     background: #1877f2;
-    color: #fff;
+    color: #fff !important;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .4px;
     text-transform: uppercase;
+    text-decoration: none !important;
     flex-shrink: 0;
+}
+.fb-badge:hover {
+    background: #0f66d0;
+}
+.fb-post-footer {
+    padding: 0 20px 16px;
+}
+.fb-post-link {
+    color: #1877f2 !important;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none !important;
+}
+.fb-post-link:hover {
+    text-decoration: underline !important;
 }
 .fb-shared {
     margin: 10px 20px 0;
@@ -663,6 +687,9 @@ article {
     }
     .fb-text-toggle {
         margin: 2px 14px 12px;
+    }
+    .fb-post-footer {
+        padding: 0 14px 14px;
     }
     .fb-photos {
         gap: 8px;

@@ -19,6 +19,7 @@ const INDEX_PATH = path.join(SITE_ROOT, 'index.html');
 const FEED_DIR = path.join(SITE_ROOT, 'assets', 'images', 'facebook');
 const FEED_PUBLIC_PREFIX = 'assets/images/facebook/';
 const AVATAR_SRC = 'assets/logos/cropped-proloco_capra-180x180.gif';
+const FB_PAGE_URL = 'https://www.facebook.com/prolococapracotta/';
 
 const PAGE_URL =
     'https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fprolococapracotta%2F' +
@@ -406,10 +407,13 @@ function renderPost(post, imageFiles) {
     lines.push(`${ind}    <header class="fb-post-header">`);
     lines.push(`${ind}        <img class="fb-avatar" src="${AVATAR_SRC}" alt="${escapeHtml(post.author)}" width="44" height="44" />`);
     lines.push(`${ind}        <div class="fb-post-meta">`);
-    lines.push(`${ind}            <strong class="fb-author">${escapeHtml(post.author)}</strong>`);
+    lines.push(
+        `${ind}            <strong class="fb-author"><a href="${FB_PAGE_URL}" target="_blank" rel="noopener">` +
+        `${escapeHtml(post.author)}</a></strong>`
+    );
     lines.push(`${ind}            <span class="fb-date">${escapeHtml(post.dateLabel)}</span>`);
     lines.push(`${ind}        </div>`);
-    lines.push(`${ind}        <span class="fb-badge">Facebook</span>`);
+    lines.push(`${ind}        <a class="fb-badge" href="${FB_PAGE_URL}" target="_blank" rel="noopener">Facebook</a>`);
     lines.push(`${ind}    </header>`);
 
     if (post.sharedFrom) {
@@ -461,6 +465,12 @@ function renderPost(post, imageFiles) {
         lines.push(`${ind}    </figure>`);
     }
 
+    lines.push(`${ind}    <footer class="fb-post-footer">`);
+    lines.push(
+        `${ind}        <a class="fb-post-link" href="${FB_PAGE_URL}" target="_blank" rel="noopener">` +
+        `Vedi su Facebook <span aria-hidden="true">&rarr;</span></a>`
+    );
+    lines.push(`${ind}    </footer>`);
     lines.push(`${ind}</article>`);
     return lines.join('\n');
 }
