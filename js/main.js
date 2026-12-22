@@ -1,0 +1,414 @@
+/* ==========================================================================
+   SITO PRO LOCO CAPRACOTTA – JavaScript vanilla
+   Menu mobile, slider homepage, lightbox galleria
+   ========================================================================== */
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    /* ------------------------------------------------------------------ */
+    /* 1. MENU MOBILE – toggle hamburger                                  */
+    /* ------------------------------------------------------------------ */
+    var openPanel = document.querySelector('.open-panel');
+    var navList = document.querySelector('.menu-container');
+
+    if (openPanel && navList) {
+        openPanel.addEventListener('click', function (e) {
+            e.stopPropagation();
+            openPanel.classList.toggle('open');
+            navList.classList.toggle('open');
+        });
+
+        // Chiudi menu mobile cliccando fuori
+        document.addEventListener('click', function (e) {
+            if (!openPanel.contains(e.target) && !navList.contains(e.target)) {
+                openPanel.classList.remove('open');
+                navList.classList.remove('open');
+            }
+        });
+
+        // Chiudi menu mobile selezionando un link (non le voci genitore dei dropdown)
+        var navLinks = navList.querySelectorAll('a');
+        navLinks.forEach(function (link) {
+            link.addEventListener('click', function () {
+                if (link.classList.contains('dropdown-toggle')) return;
+                openPanel.classList.remove('open');
+                navList.classList.remove('open');
+            });
+        });
+
+        // Dropdown su mobile: i sottomenu sono sempre visibili (come nel tema originale),
+        // evitiamo solo che il clic sulla voce genitore porti a href="#"
+        var dropdownToggles = navList.querySelectorAll('.dropdown > a');
+        dropdownToggles.forEach(function (toggle) {
+            toggle.addEventListener('click', function (e) {
+                if (window.innerWidth <= 767) {
+                    e.preventDefault();
+                }
+            });
+        });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* 2. SLIDER HOMEPAGE (fade automatico)                               */
+    /* ------------------------------------------------------------------ */
+    var slides = document.querySelectorAll('.slider-wrap .slides li');
+    var navDots = document.querySelectorAll('.flex-control-nav li a');
+    var currentIndex = 0;
+    var slideCount = slides.length;
+    var slideInterval;
+
+    function showSlide(index) {
+        if (slideCount === 0) return;
+        if (index >= slideCount) index = 0;
+        if (index < 0) index = slideCount - 1;
+
+        slides.forEach(function (s, i) {
+            s.classList.toggle('current', i === index);
+        });
+        navDots.forEach(function (d, i) {
+            d.classList.toggle('active', i === index);
+        });
+        currentIndex = index;
+    }
+
+    function nextSlide() {
+        showSlide(currentIndex + 1);
+    }
+
+    function startSlider() {
+        if (slideCount > 1) {
+            slideInterval = setInterval(nextSlide, 5000);
+        }
+    }
+
+    function stopSlider() {
+        clearInterval(slideInterval);
+    }
+
+    // Nav dots click
+    navDots.forEach(function (dot, i) {
+        dot.addEventListener('click', function (e) {
+            e.preventDefault();
+            stopSlider();
+            showSlide(i);
+            startSlider();
+        });
+    });
+
+    // Pausa al passaggio del mouse
+    var sliderWrap = document.querySelector('.slider-wrap');
+    if (sliderWrap) {
+        sliderWrap.addEventListener('mouseenter', stopSlider);
+        sliderWrap.addEventListener('mouseleave', startSlider);
+    }
+
+    // Avvia slider se presente
+    if (slides.length > 0) {
+        showSlide(0);
+        startSlider();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* 3. LIGHTBOX GALLERIA                                               */
+    /* ------------------------------------------------------------------ */
+    var overlay = document.querySelector('.lightbox-overlay');
+    var galleryLinks = document.querySelectorAll('.gallery-item a:not(.album-link)');
+    var lbCurrentIndex = 0;
+    var lbItems = [];
+
+    // Crea il lightbox dinamicamente se non presente nella pagina
+    if (!overlay && galleryLinks.length > 0) {
+        overlay = document.createElement('div');
+        overlay.className = 'lightbox-overlay';
+        overlay.setAttribute('aria-hidden', 'true');
+        overlay.innerHTML = '<button class="lightbox-close" aria-label="Chiudi">&times;</button>' +
+            '<div class="lightbox-content"><img alt="" /><div class="lightbox-caption"></div></div>' +
+            '<div class="lightbox-nav"><button type="button" class="prev" aria-label="Precedente">&#10094;</button>' +
+            '<button type="button" class="next" aria-label="Successivo">&#10095;</button></div>';
+        document.body.appendChild(overlay);
+    }
+
+    var lightboxImg = overlay ? overlay.querySelector('.lightbox-content img') : null;
+    var lightboxCaption = overlay ? overlay.querySelector('.lightbox-caption') : null;
+    var lightboxClose = overlay ? overlay.querySelector('.lightbox-close') : null;
+    var lightboxPrev = overlay ? overlay.querySelector('.lightbox-nav button.prev') : null;
+    var lightboxNext = overlay ? overlay.querySelector('.lightbox-nav button.next') : null;
+
+    if (overlay && galleryLinks.length > 0) {
+        galleryLinks.forEach(function (link, i) {
+            var img = link.querySelector('img');
+            var caption = link.querySelector('h4') ? link.querySelector('h4').textContent : '';
+            var rawHref = link.getAttribute('href');
+            var fullSrc = (rawHref && rawHref !== '#') ? rawHref : (img ? img.src : '');
+            lbItems.push({
+                src: fullSrc,
+                caption: caption,
+                href: rawHref
+            });
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                lbCurrentIndex = i;
+                openLightbox(i);
+            });
+        });
+
+        function openLightbox(index) {
+            if (index < 0) index = 0;
+            if (index >= lbItems.length) index = lbItems.length - 1;
+            lbCurrentIndex = index;
+            var item = lbItems[lbCurrentIndex];
+            lightboxImg.src = item.src;
+            lightboxImg.alt = item.caption;
+            lightboxCaption.textContent = item.caption;
+            overlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            overlay.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        lightboxClose.addEventListener('click', closeLightbox);
+
+        overlay.addEventListener('click', function (e) {
+            if (e.target === overlay) closeLightbox();
+        });
+
+        // Tastiere: ESC chiude, frecce navigano
+        document.addEventListener('keydown', function (e) {
+            if (!overlay.classList.contains('open')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                openLightbox(lbCurrentIndex - 1);
+            }
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                openLightbox(lbCurrentIndex + 1);
+            }
+        });
+
+        if (lightboxPrev) {
+            lightboxPrev.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                openLightbox(lbCurrentIndex - 1);
+            });
+        }
+        if (lightboxNext) {
+            lightboxNext.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                openLightbox(lbCurrentIndex + 1);
+            });
+        }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* 4. EVIDENZIA SEZIONE CORRENTE NEL MENU                             */
+    /* ------------------------------------------------------------------ */
+    var currentPath = window.location.pathname;
+    var menuLinks = document.querySelectorAll('.navbar-nav a');
+    menuLinks.forEach(function (link) {
+        var href = link.getAttribute('href');
+        if (href && href !== '/' && currentPath.indexOf(href) !== -1) {
+            link.classList.add('active');
+            // Attiva anche il dropdown genitore
+            var li = link.closest('li');
+            if (li) li.classList.add('active');
+            var dropdown = li.querySelector('.dropdown-menu');
+            if (dropdown) dropdown.style.display = 'block';
+        }
+    });
+    // Homepage attiva
+    if (currentPath === '/' || currentPath.indexOf('/index.html') !== -1) {
+        var homeLink = document.querySelector('.navbar-nav a[href="/"], .navbar-nav a[href="index.html"]');
+        if (homeLink) homeLink.classList.add('active');
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* 4. SIDEBAR CONDIVISO – iniezione dinamica                          */
+    /* ------------------------------------------------------------------ */
+    var sidebarPlaceholder = document.querySelector('#sidebar-placeholder');
+    if (sidebarPlaceholder) {
+        // Prefisso relativo alla radice del sito, ricavato dal src di questo script
+        var scriptEl = document.querySelector('script[src$="js/main.js"]');
+        var scriptSrc = scriptEl ? scriptEl.getAttribute('src') : '';
+        var siteRoot = scriptSrc.replace(/js\/main\.js.*$/, '');
+        var sidebarHtml = '\
+<div class="widget widget_links">\
+<div class="widget-title"><h3>Link Amici</h3></div>\
+<ul class="xoxo blogroll">\
+<li><a href="http://www.almosava.it/" target="_blank"><img src="../../assets/logos/amici/almosava.jpeg" alt="Almosava" /> Almosava</a></li>\
+<li><a href="http://www.altomolise.net/" target="_blank"><img src="../../assets/logos/amici/logo.jpg" alt="AltoMolise.net" /> AltoMolise.net</a></li>\
+<li><a href="http://www.amicidicapracotta.com/" target="_blank"><img src="../../assets/logos/amici/amici_capracotta.jpg" alt="Amici di Capracotta" /> Amici di Capracotta</a></li>\
+<li><a href="http://www.immigrationfromcapracotta.com/" target="_blank"><img src="../../assets/logos/amici/immigrant.jpg" alt="Capracotta\'s Immigrants" /> Capracotta\'s Immigrants</a></li>\
+<li><a href="http://www.giardinocapracotta.unimol.it/" target="_blank"><img src="../../assets/logos/amici/giardino-e1323420300349.jpg" alt="Giardino della Flora Appenninica" /> Giardino della Flora Appenninica</a></li>\
+<li><a href="http://www.sciclubcapracotta.it/" target="_blank"><img src="../../assets/logos/amici/sci_club_capra-e1323384336387.jpg" alt="Sci Club Capracotta" /> Sci Club Capracotta</a></li>\
+<li><a href="http://www.scuolascicapracotta.com/" target="_blank"><img src="../../assets/logos/amici/logoScuolaSciCapracotta-e1323384394652.png" alt="Scuola Italiana Sci Capracotta" /> Scuola Italiana Sci Capracotta</a></li>\
+<li><a href="http://www.vivereconcura.it/" target="_blank"><img src="../../assets/logos/amici/vivereconcura.jpg" alt="Vivere con Cura" /> Vivere con Cura</a></li>\
+</ul>\
+</div>\
+<div class="widget widget_links">\
+<div class="widget-title"><h3>Link Istituzionali</h3></div>\
+<ul class="xoxo blogroll">\
+<li><a href="http://www.capracotta.com" target="_blank"><img src="../../assets/logos/istituzionali/stemma-comune-e1323384101998.gif" alt="Comune di Capracotta" /> Capracotta</a></li>\
+<li><a href="http://www.provincia.isernia.it/" target="_blank"><img src="../../assets/logos/istituzionali/stemma_provincia_isernia-e1323384046551.jpg" alt="Provincia d\'Isernia" /> Provincia d\'Isernia</a></li>\
+<li><a href="http://www3.regione.molise.it/" target="_blank"><img src="../../assets/logos/istituzionali/regione_molise-e1323384543299.gif" alt="Regione Molise" /> Regione Molise</a></li>\
+<li><a href="http://www.unpli.info/" target="_blank"><img src="../../assets/logos/istituzionali/unpli-e1323384471945.jpeg" alt="UNPLI" /> UNPLI</a></li>\
+</ul>\
+</div>\
+<div class="widget extended-recent-posts">\
+<div class="recent-news-section">\
+<div class="widget-title"><h3>Articoli recenti</h3></div>\
+<div class="news-item layout-two">\
+<div class="news-thumb">\
+<a href="../articoli/programma-natale-2022.html" title="Programma Natale 2022">\
+<img src="../../assets/images/home/IMG_20221227_171206-160x120.jpg" alt="Programma Natale 2022" />\
+</a>\
+</div>\
+<div class="news-text-wrap">\
+<h2 class="entry-title"><a href="../articoli/programma-natale-2022.html" rel="bookmark">Programma Natale 2022</a></h2>\
+<span class="posted-date">27 Dicembre 2022</span>\
+<span class="comments-meta">0 <span class="fa fa-comments-o" aria-hidden="true"></span></span>\
+</div>\
+</div>\
+<div class="news-item layout-two">\
+<div class="news-thumb">\
+<a href="../articoli/galleria-fotografica-pezzata-2022.html" title="Pezzata 2022">\
+<img src="../../assets/images/home/1-160x120.jpeg" alt="Pezzata 2022" />\
+</a>\
+</div>\
+<div class="news-text-wrap">\
+<h2 class="entry-title"><a href="../articoli/galleria-fotografica-pezzata-2022.html" rel="bookmark">Galleria Fotografica Pezzata 2022</a></h2>\
+<span class="posted-date">9 Settembre 2022</span>\
+<span class="comments-meta">0 <span class="fa fa-comments-o" aria-hidden="true"></span></span>\
+</div>\
+</div>\
+<div class="news-item layout-two">\
+<div class="news-thumb">\
+<a href="../articoli/estate-capracottese-2022.html" title="Estate 2022">\
+<img src="../../assets/images/home/estate2022_cop-160x120.jpg" alt="Estate 2022" />\
+</a>\
+</div>\
+<div class="news-text-wrap">\
+<h2 class="entry-title"><a href="../articoli/estate-capracottese-2022.html" rel="bookmark">Estate Capracottese 2022</a></h2>\
+<span class="posted-date">1 Agosto 2022</span>\
+<span class="comments-meta">0 <span class="fa fa-comments-o" aria-hidden="true"></span></span>\
+</div>\
+</div>\
+<div class="news-item layout-two">\
+<div class="news-thumb">\
+<a href="../articoli/programma-estate-2021.html" title="Estate 2021">\
+<img src="../../assets/images/home/estate2021-160x120.png" alt="Estate 2021" />\
+</a>\
+</div>\
+<div class="news-text-wrap">\
+<h2 class="entry-title"><a href="../articoli/programma-estate-2021.html" rel="bookmark">Programma Estate 2021</a></h2>\
+<span class="posted-date">3 Agosto 2021</span>\
+<span class="comments-meta">0 <span class="fa fa-comments-o" aria-hidden="true"></span></span>\
+</div>\
+</div>\
+<div class="news-item layout-two">\
+<div class="news-thumb">\
+<a href="../articoli/estate-2020.html" title="Estate 2020">\
+<img src="../../assets/images/home/copertina2020-160x120.png" alt="Estate 2020" />\
+</a>\
+</div>\
+<div class="news-text-wrap">\
+<h2 class="entry-title"><a href="../articoli/estate-2020.html" rel="bookmark">Estate Capracottese 2020</a></h2>\
+<span class="posted-date">1 Agosto 2020</span>\
+<span class="comments-meta">0 <span class="fa fa-comments-o" aria-hidden="true"></span></span>\
+</div>\
+</div>\
+<div class="news-item layout-two">\
+<div class="news-thumb">\
+<a href="../articoli/programma-natale-2019.html" title="Natale 2019">\
+<img src="../../assets/images/home/programma-natale-2019-16-dic-160x120.jpg" alt="Natale 2019" />\
+</a>\
+</div>\
+<div class="news-text-wrap">\
+<h2 class="entry-title"><a href="../articoli/programma-natale-2019.html" rel="bookmark">Programma Natalizio 2019</a></h2>\
+<span class="posted-date">20 Dicembre 2019</span>\
+<span class="comments-meta">0 <span class="fa fa-comments-o" aria-hidden="true"></span></span>\
+</div>\
+</div>\
+</div>\
+</div>\
+<div class="widget popular-posts">\
+<div class="popular-news-section">\
+<div class="widget-title"><h3>Articoli popolari</h3></div>\
+<div class="news-item layout-two">\
+<div class="news-thumb">\
+<a href="../articoli/neve-5-febbraio-2012.html" title="Neve 5 Febbraio 2012">\
+<img src="../../assets/images/home/IMG_5842-e1525075090557-160x120.jpg" alt="Neve 5 Febbraio 2012" />\
+</a>\
+</div>\
+<div class="news-text-wrap">\
+<h2 class="entry-title"><a href="../articoli/neve-5-febbraio-2012.html" rel="bookmark">Aggiornamento Neve 5 Febbraio 2012</a></h2>\
+<span class="posted-date">5 Febbraio 2012</span>\
+<span class="comments-meta">5 <span class="fa fa-comments-o" aria-hidden="true"></span></span>\
+</div>\
+</div>\
+<div class="news-item layout-two">\
+<div class="news-thumb">\
+<a href="../articoli/nevicata-altri-tempi.html" title="Nevicata altri tempi">\
+<img src="../../assets/images/home/DSC03526_1-e1525075486427-160x120.jpg" alt="Nevicata altri tempi" />\
+</a>\
+</div>\
+<div class="news-text-wrap">\
+<h2 class="entry-title"><a href="../articoli/nevicata-altri-tempi.html" rel="bookmark">Una nevicata d\'altri tempi</a></h2>\
+<span class="posted-date">3 Febbraio 2012</span>\
+<span class="comments-meta">3 <span class="fa fa-comments-o" aria-hidden="true"></span></span>\
+</div>\
+</div>\
+<div class="news-item layout-two">\
+<div class="news-thumb">\
+<a href="../articoli/sfilata-sposa-2012.html" title="Sfilata Sposa 2012">\
+<img src="../../assets/images/home/IMG_2467_1-e1525075239412-160x120.jpg" alt="Sfilata Sposa 2012" />\
+</a>\
+</div>\
+<div class="news-text-wrap">\
+<h2 class="entry-title"><a href="../articoli/sfilata-sposa-2012.html" rel="bookmark">Sfilata Abiti da Sposa 2012</a></h2>\
+<span class="posted-date">27 Agosto 2012</span>\
+<span class="comments-meta">3 <span class="fa fa-comments-o" aria-hidden="true"></span></span>\
+</div>\
+</div>\
+<div class="news-item layout-two">\
+<div class="news-thumb">\
+<a href="../articoli/cuappott-rota-2011.html" title="Cuappott a Rota 2011">\
+<img src="../../assets/images/home/IMG_5603_1-e1525075322915-160x120.jpg" alt="Cuappott a Rota 2011" />\
+</a>\
+</div>\
+<div class="news-text-wrap">\
+<h2 class="entry-title"><a href="../articoli/cuappott-rota-2011.html" rel="bookmark">Il ritorno del "Cuappott a Rota"</a></h2>\
+<span class="posted-date">29 Dicembre 2011</span>\
+<span class="comments-meta">3 <span class="fa fa-comments-o" aria-hidden="true"></span></span>\
+</div>\
+</div>\
+<div class="news-item layout-two">\
+<div class="news-thumb">\
+<a href="../articoli/nordic-ski-2012.html" title="Nordic Ski 2012">\
+<img src="../../assets/images/home/IMG_0663-e1525075610778-160x120.jpg" alt="Nordic Ski 2012" />\
+</a>\
+</div>\
+<div class="news-text-wrap">\
+<h2 class="entry-title"><a href="../articoli/nordic-ski-2012.html" rel="bookmark">"Capracotta Nordic Ski"</a></h2>\
+<span class="posted-date">2 Gennaio 2012</span>\
+<span class="comments-meta">2 <span class="fa fa-comments-o" aria-hidden="true"></span></span>\
+</div>\
+</div>\
+</div>\
+</div>\
+<div class="widget widget_archive">\
+<div class="widget-title"><h3>Archivio Articoli</h3></div>\
+<select id="archives-dropdown" onchange="if(this.value)window.location.href=this.value;"><option value="">Seleziona mese</option><option value="../articoli/programma-natale-2022.html">dicembre 2022</option><option value="../articoli/galleria-fotografica-pezzata-2022.html">settembre 2022</option><option value="../articoli/estate-capracottese-2022.html">agosto 2022</option><option value="../articoli/programma-estate-2021.html">agosto 2021</option><option value="../articoli/estate-2020.html">agosto 2020</option><option value="../articoli/programma-natale-2019.html">dicembre 2019</option><option value="../articoli/presepe-piazza-2019.html">novembre 2019</option><option value="../articoli/rassegna-cinematografica-2019.html">ottobre 2019</option><option value="../articoli/estate-2019.html">luglio 2019</option><option value="../articoli/sfilata-sposa-2012.html">agosto 2012</option><option value="../articoli/neve-5-febbraio-2012.html">febbraio 2012</option><option value="../articoli/nordic-ski-2012.html">gennaio 2012</option><option value="../articoli/cuappott-rota-2011.html">dicembre 2011</option></select>\
+</div>\
+';
+        sidebarHtml = sidebarHtml.split('../../assets/').join(siteRoot + 'assets/');
+        sidebarHtml = sidebarHtml.split('../articoli/').join(siteRoot + 'pages/articoli/');
+        sidebarPlaceholder.innerHTML = sidebarHtml;
+    }
+
+});

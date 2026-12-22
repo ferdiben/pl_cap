@@ -1,0 +1,61 @@
+# --------------------------------------------------------------------------
+# SITO PRO LOCO CAPRACOTTA – Redirect da WordPress a HTML statico
+# Apache .htaccess
+# --------------------------------------------------------------------------
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Redirect delle pagine del menu (WordPress → statico)
+    RedirectMatch 301 ^/dove-siamo/$ /pages/info-ricettivita/dove-siamo.html
+    RedirectMatch 301 ^/numeri-utili/$ /pages/info-ricettivita/numeri-utili.html
+    RedirectMatch 301 ^/alberghi-e-ristoranti/$ /pages/info-ricettivita/alberghi-e-ristoranti.html
+    RedirectMatch 301 ^/orari-treni-e-bus/$ /pages/info-ricettivita/orari-autobus.html
+
+    RedirectMatch 301 ^/storia-dalle-origini-ai-giorni-nostri/$ /pages/arte-cultura/storia.html
+    RedirectMatch 301 ^/le-origini-del-nome/$ /pages/arte-cultura/origini-nome.html
+    RedirectMatch 301 ^/capracotta-e-i-sanniti/$ /pages/arte-cultura/sanniti.html
+    RedirectMatch 301 ^/museo-comunale/$ /pages/arte-cultura/museo.html
+    RedirectMatch 301 ^/fontanili-di-capracotta/$ /pages/arte-cultura/fontane.html
+
+    RedirectMatch 301 ^/sci-di-fondo-2/$ /pages/sport-tempo-libero/sci-fondo.html
+    RedirectMatch 301 ^/giardino-della-flora-appenninica/$ /pages/sport-tempo-libero/giardino-flora.html
+    RedirectMatch 301 ^/asd-capracotta/$ /pages/sport-tempo-libero/asd-capracotta.html
+
+    RedirectMatch 301 ^/lortica-una-pianta-troppo-poco-apprezzata/$ /pages/benessere-gastronomia/ortica.html
+    RedirectMatch 301 ^/la-rosa-canina/$ /pages/benessere-gastronomia/rosa-canina.html
+
+    RedirectMatch 301 ^/galleria-fotografica/$ /pages/galleria-fotografica/index.html
+
+    # Redirect degli articoli (esempio per quelli migrati; gli altri vanno aggiunti se recuperati)
+    RedirectMatch 301 ^/eventi-attualita/$ /pages/articoli/programma-natale-2022.html
+    RedirectMatch 301 ^/estate-2021/$ /pages/articoli/programma-estate-2021.html
+    RedirectMatch 301 ^/estate-2020/$ /pages/articoli/estate-2020.html
+    RedirectMatch 301 ^/natale-2019/$ /pages/articoli/presepe-piazza-2019.html
+    RedirectMatch 301 ^/eventi-estivi/$ /pages/articoli/estate-2019.html
+    RedirectMatch 301 ^/estate-2019/$ /pages/articoli/corriamo-capracotta-2019.html
+    RedirectMatch 301 ^/sci-club-capracotta/$ /pages/articoli/rassegna-cinematografica-2019.html
+
+    # Archivi mensili → pagina archivio (generico)
+    RedirectMatch 301 ^/[0-9]{4}/[0-9]{2}/$ /pages/articoli/2022-12.html
+
+    # Homepage
+    RedirectMatch 301 ^/$ /index.html
+</IfModule>
+
+# Compressione gzip (opzionale, migliora le prestazioni)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript image/svg+xml
+</IfModule>
+
+# Cache browser per asset statici
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+</IfModule>

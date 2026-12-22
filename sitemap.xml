@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://www.prolococapracotta.com/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+
+  <!-- Info e ricettività -->
+  <url><loc>https://www.prolococapracotta.com/pages/info-ricettivita/dove-siamo.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/info-ricettivita/numeri-utili.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/info-ricettivita/alberghi-e-ristoranti.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/info-ricettivita/orari-autobus.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <!-- Arte e cultura -->
+  <url><loc>https://www.prolococapracotta.com/pages/arte-cultura/storia.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/arte-cultura/origini-nome.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/arte-cultura/sanniti.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/arte-cultura/museo.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/arte-cultura/fontane.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <!-- Sport e tempo libero -->
+  <url><loc>https://www.prolococapracotta.com/pages/sport-tempo-libero/sci-fondo.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/sport-tempo-libero/giardino-flora.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/sport-tempo-libero/asd-capracotta.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <!-- Benessere e Gastronomia -->
+  <url><loc>https://www.prolococapracotta.com/pages/benessere-gastronomia/ortica.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/benessere-gastronomia/rosa-canina.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <!-- Galleria fotografica -->
+  <url><loc>https://www.prolococapracotta.com/pages/galleria-fotografica/index.html</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <!-- Articoli -->
+  <url><loc>https://www.prolococapracotta.com/pages/articoli/programma-natale-2022.html</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/articoli/galleria-fotografica-pezzata-2022.html</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/articoli/estate-capracottese-2022.html</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/articoli/programma-estate-2021.html</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/articoli/estate-2020.html</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/articoli/programma-natale-2019.html</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/articoli/presepe-piazza-2019.html</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/articoli/rassegna-cinematografica-2019.html</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/articoli/estate-2019.html</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/articoli/corriamo-capracotta-2019.html</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/articoli/neve-5-febbraio-2012.html</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/articoli/nevicata-altri-tempi.html</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/articoli/sfilata-sposa-2012.html</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/articoli/cuappott-rota-2011.html</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://www.prolococapracotta.com/pages/articoli/nordic-ski-2012.html</loc><lastmod>2026-12-22</lastmod><changefreq>yearly</changefreq><priority>0.6</priority></url>
+</urlset>
