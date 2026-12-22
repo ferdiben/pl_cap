@@ -1717,7 +1717,7 @@ nav.navigation.pagination .current {
 /* Pulsante Tesseramento nel menu */
 .menu-item-tesseramento {
     height: 60px;
-    margin-left: 8px;
+    margin-left: 4px;
 }
 .menu-item-tesseramento > a {
     display: inline-flex !important;
