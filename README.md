@@ -28,7 +28,7 @@ sito_nuovo/
     ├── arte-cultura/           # Storia, Origini del nome, Sanniti, Museo, Fontane
     ├── sport-tempo-libero/     # Sci di Fondo, Giardino Flora, ASD Capracotta
     ├── benessere-gastronomia/  # L'Ortica, La Rosa Canina
-    ├── galleria-fotografica/   # Galleria fotografica: 47 album (12 sezioni) + pagine album in albums/
+    ├── galleria-fotografica/   # Galleria fotografica: 58 album (17 sezioni) + pagine album in albums/
     └── articoli/               # Articoli e notizie migrati
 ```
 
