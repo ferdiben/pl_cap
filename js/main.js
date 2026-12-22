@@ -12,17 +12,40 @@ document.addEventListener('DOMContentLoaded', function () {
     var navList = document.querySelector('.menu-container');
 
     if (openPanel && navList) {
+        var menuBackdrop = document.createElement('div');
+        menuBackdrop.className = 'menu-backdrop';
+        document.body.appendChild(menuBackdrop);
+
+        function setMenuOpen(open) {
+            openPanel.classList.toggle('open', open);
+            navList.classList.toggle('open', open);
+            menuBackdrop.classList.toggle('show', open);
+            document.body.classList.toggle('menu-open', open);
+        }
+
         openPanel.addEventListener('click', function (e) {
             e.stopPropagation();
-            openPanel.classList.toggle('open');
-            navList.classList.toggle('open');
+            setMenuOpen(!navList.classList.contains('open'));
         });
 
-        // Chiudi menu mobile cliccando fuori
+        // Chiudi menu mobile cliccando fuori (o sullo sfondo scuro)
         document.addEventListener('click', function (e) {
             if (!openPanel.contains(e.target) && !navList.contains(e.target)) {
-                openPanel.classList.remove('open');
-                navList.classList.remove('open');
+                setMenuOpen(false);
+            }
+        });
+
+        // Chiudi con ESC
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && navList.classList.contains('open')) {
+                setMenuOpen(false);
+            }
+        });
+
+        // Se si torna a larghezza desktop, azzera lo stato mobile
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 767 && navList.classList.contains('open')) {
+                setMenuOpen(false);
             }
         });
 
@@ -31,8 +54,7 @@ document.addEventListener('DOMContentLoaded', function () {
         navLinks.forEach(function (link) {
             link.addEventListener('click', function () {
                 if (link.classList.contains('dropdown-toggle')) return;
-                openPanel.classList.remove('open');
-                navList.classList.remove('open');
+                setMenuOpen(false);
             });
         });
 
