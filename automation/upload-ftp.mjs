@@ -21,6 +21,8 @@ const SITE_ROOT = path.resolve(__dirname, '..');
 const INDEX_PATH = path.join(SITE_ROOT, 'index.html');
 const FEED_DIR = path.join(SITE_ROOT, 'assets', 'images', 'facebook');
 const REMOTE_FEED_DIR = 'assets/images/facebook';
+// File statici sempre allineati al repository (piccoli, pochi KB)
+const STATIC_FILES = ['index.html', 'css/style.css', 'js/main.js'];
 
 const HOST = process.env.FTP_HOST || 'ftp.prolococapracotta.com';
 const USER = process.env.FTP_USER || 'prolococapracotta.com';
@@ -48,7 +50,9 @@ async function main() {
             const size = fs.statSync(path.join(FEED_DIR, file)).size;
             log(`[DRY RUN] ${REMOTE_FEED_DIR}/${file} (${formatBytes(size)})`);
         }
-        log(`[DRY RUN] ${path.basename(INDEX_PATH)} (${formatBytes(fs.statSync(INDEX_PATH).size)})`);
+        for (const rel of STATIC_FILES) {
+            log(`[DRY RUN] ${rel} (${formatBytes(fs.statSync(path.join(SITE_ROOT, rel)).size)})`);
+        }
         return;
     }
 
@@ -89,7 +93,7 @@ async function main() {
             try {
                 await client.cd(part);
             } catch {
-                await client.mkdir(part);
+                await client.send(`MKD ${part}`);
                 await client.cd(part);
             }
         }
@@ -110,11 +114,14 @@ async function main() {
         }
         log(`Immagini caricate: ${uploadedImages} (${formatBytes(uploadedBytes)})`);
 
-        // 2. Carica index.html
+        // 2. Carica i file statici principali (index.html, CSS, JS)
         await client.cd(root);
-        const indexSize = fs.statSync(INDEX_PATH).size;
-        await client.uploadFrom(INDEX_PATH, 'index.html');
-        log(`Caricato index.html (${formatBytes(indexSize)})`);
+        for (const rel of STATIC_FILES) {
+            const localPath = path.join(SITE_ROOT, rel);
+            const size = fs.statSync(localPath).size;
+            await client.uploadFrom(localPath, rel);
+            log(`Caricato ${rel} (${formatBytes(size)})`);
+        }
 
         // 3. Rimuove dal remoto le immagini non piu' referenziate
         await client.cd(remoteFeedPath);

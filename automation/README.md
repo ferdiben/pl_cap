@@ -13,8 +13,9 @@ Non usa iframe o embed di Facebook: i post vengono ricreati come contenuto nativ
 2. `automation/update-feed.mjs` apre con Playwright il Page Plugin pubblico di Facebook,
    estrae gli ultimi 5 post (testo, data, eventuale post condiviso, foto), scarica le immagini
    e riscrive la parte di `index.html` compresa tra `<!-- FB_FEED_START -->` e `<!-- FB_FEED_END -->`.
-3. `automation/upload-ftp.mjs` carica via FTP solo le immagini nuove/modificate e `index.html`,
-   e rimuove dal server le foto di post non più presenti nel feed.
+3. `automation/upload-ftp.mjs` carica via FTP le immagini nuove/modificate e i file statici
+   principali (`index.html`, `css/style.css`, `js/main.js`), e rimuove dal server le foto di
+   post non più presenti nel feed.
 4. Il workflow committa e pusha le modifiche su `main` (solo se ci sono cambiamenti).
 
 ## Configurazione richiesta (una sola volta)
