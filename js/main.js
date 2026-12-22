@@ -680,4 +680,105 @@ document.addEventListener('DOMContentLoaded', function () {
         startHeroAuto();
     });
 
+    /* ------------------------------------------------------------------ */
+    /* 8. MASCOTTE CAPRETTA NELL'HEADER (sprite 3x3, segue il cursore)    */
+    /* ------------------------------------------------------------------ */
+    var mascotButtons = document.querySelectorAll('.mascot');
+    var MASCOT_DIRECTIONS = ['up-left', 'up', 'up-right', 'left', 'center', 'right', 'down-left', 'down', 'down-right'];
+    var MASCOT_REACTIONS = ['blink', 'heart', 'sparkle', 'surprised', 'wink', 'bashful', 'sleepy', 'dizzy', 'delighted'];
+    var MASCOT_CLOCKWISE = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
+    var MASCOT_SECTOR = (Math.PI * 2) / MASCOT_CLOCKWISE.length;
+    var MASCOT_HYSTERESIS = 0.12;
+    var MASCOT_DEAD_ZONE = 36;
+    var MASCOT_PAYOFFS = ['heart', 'sparkle', 'delighted'];
+    var MASCOT_SQUASH = [
+        { transform: 'scale(1, 1)', easing: 'ease-in' },
+        { transform: 'scale(1.10, 0.86)', offset: 0.18, easing: 'ease-out' },
+        { transform: 'scale(0.95, 1.08)', offset: 0.45, easing: 'ease-in-out' },
+        { transform: 'scale(1.03, 0.97)', offset: 0.72, easing: 'ease-in-out' },
+        { transform: 'scale(1, 1)' }
+    ];
+
+    function mascotCell(index) {
+        return ((index % 3) * 50) + '% ' + (Math.floor(index / 3) * 50) + '%';
+    }
+
+    mascotButtons.forEach(function (button) {
+        var squash = button.querySelector('.mascot-squash');
+        var dirLayer = button.querySelector('.mascot-directions');
+        var reactLayer = button.querySelector('.mascot-reactions');
+        if (!squash || !dirLayer || !reactLayer) return;
+
+        var timers = [];
+        var boops = { count: 0, at: 0 };
+
+        function setDirection(name) {
+            dirLayer.style.backgroundPosition = mascotCell(MASCOT_DIRECTIONS.indexOf(name));
+        }
+        function setReaction(name) {
+            if (name) {
+                reactLayer.style.backgroundPosition = mascotCell(MASCOT_REACTIONS.indexOf(name));
+                reactLayer.style.opacity = '1';
+                dirLayer.style.opacity = '0';
+            } else {
+                reactLayer.style.opacity = '0';
+                dirLayer.style.opacity = '1';
+            }
+        }
+        function wrapAngle(angle) {
+            return Math.atan2(Math.sin(angle), Math.cos(angle));
+        }
+        setDirection('center');
+
+        if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            var sector = -1;
+            var pointer = null;
+            var aim = function () {
+                if (!pointer) return;
+                var box = button.getBoundingClientRect();
+                var dx = pointer.x - (box.left + box.width / 2);
+                var dy = pointer.y - (box.top + box.height / 2);
+                if (Math.hypot(dx, dy) < MASCOT_DEAD_ZONE) {
+                    sector = -1;
+                    setDirection('center');
+                    return;
+                }
+                var angle = Math.atan2(dy, dx);
+                if (sector !== -1 && Math.abs(wrapAngle(angle - sector * MASCOT_SECTOR)) < MASCOT_SECTOR / 2 + MASCOT_HYSTERESIS) return;
+                sector = (Math.round(angle / MASCOT_SECTOR) + MASCOT_CLOCKWISE.length) % MASCOT_CLOCKWISE.length;
+                setDirection(MASCOT_CLOCKWISE[sector]);
+            };
+            window.addEventListener('pointermove', function (e) {
+                pointer = { x: e.clientX, y: e.clientY };
+                aim();
+            }, { passive: true });
+            window.addEventListener('scroll', aim, { passive: true });
+        }
+
+        button.addEventListener('click', function () {
+            timers.forEach(window.clearTimeout);
+            timers = [];
+            var later = function (ms, next) {
+                timers.push(window.setTimeout(function () { setReaction(next); }, ms));
+            };
+            var now = Date.now();
+            boops.count = (now - boops.at < 1600) ? boops.count + 1 : 1;
+            boops.at = now;
+
+            if (boops.count >= 4) {
+                boops.count = 0;
+                setReaction('dizzy');
+                later(1100, null);
+            } else {
+                setReaction('blink');
+                later(120, MASCOT_PAYOFFS[(boops.count - 1) % MASCOT_PAYOFFS.length]);
+                later(560, null);
+            }
+
+            if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) && squash.animate) {
+                squash.animate(MASCOT_SQUASH, { duration: 420, easing: 'linear' });
+            }
+        });
+    });
+
 });

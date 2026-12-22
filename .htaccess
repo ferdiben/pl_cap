@@ -13,6 +13,9 @@
     RedirectMatch 301 ^/alberghi-e-ristoranti/$ /pages/info-ricettivita/alberghi-e-ristoranti.html
     RedirectMatch 301 ^/orari-treni-e-bus/$ /pages/info-ricettivita/orari-autobus.html
 
+    # Tesseramento (pagina del vecchio sito WordPress)
+    RedirectMatch 301 ^/tesseramento/?$ /pages/info-ricettivita/tesseramento.html
+
     RedirectMatch 301 ^/storia-dalle-origini-ai-giorni-nostri/$ /pages/arte-cultura/storia.html
     RedirectMatch 301 ^/le-origini-del-nome/$ /pages/arte-cultura/origini-nome.html
     RedirectMatch 301 ^/capracotta-e-i-sanniti/$ /pages/arte-cultura/sanniti.html
