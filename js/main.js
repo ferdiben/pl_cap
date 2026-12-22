@@ -112,7 +112,7 @@ document.addEventListener('DOMContentLoaded', function () {
     /* 3. LIGHTBOX GALLERIA                                               */
     /* ------------------------------------------------------------------ */
     var overlay = document.querySelector('.lightbox-overlay');
-    var galleryLinks = document.querySelectorAll('.gallery-item a:not(.album-link)');
+    var galleryLinks = document.querySelectorAll('.gallery-item a:not(.album-link), .fb-photo');
     var lbCurrentIndex = 0;
     var lbItems = [];
 
@@ -137,7 +137,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (overlay && galleryLinks.length > 0) {
         galleryLinks.forEach(function (link, i) {
             var img = link.querySelector('img');
-            var caption = link.querySelector('h4') ? link.querySelector('h4').textContent : '';
+            var caption = link.querySelector('h4') ? link.querySelector('h4').textContent : (link.getAttribute('data-caption') || (img ? img.alt : ''));
             var rawHref = link.getAttribute('href');
             var fullSrc = (rawHref && rawHref !== '#') ? rawHref : (img ? img.src : '');
             lbItems.push({
@@ -233,7 +233,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var sidebarPlaceholder = document.querySelector('#sidebar-placeholder');
     if (sidebarPlaceholder) {
         // Prefisso relativo alla radice del sito, ricavato dal src di questo script
-        var scriptEl = document.querySelector('script[src$="js/main.js"]');
+        var scriptEl = document.querySelector('script[src*="js/main.js"]');
         var scriptSrc = scriptEl ? scriptEl.getAttribute('src') : '';
         var siteRoot = scriptSrc.replace(/js\/main\.js.*$/, '');
         var sidebarHtml = '\
@@ -410,5 +410,25 @@ document.addEventListener('DOMContentLoaded', function () {
         sidebarHtml = sidebarHtml.split('../articoli/').join(siteRoot + 'pages/articoli/');
         sidebarPlaceholder.innerHTML = sidebarHtml;
     }
+
+    /* ------------------------------------------------------------------ */
+    /* 5. POST FACEBOOK – espansione testi lunghi ("Leggi tutto")         */
+    /* ------------------------------------------------------------------ */
+    var fbTexts = document.querySelectorAll('.fb-text');
+    fbTexts.forEach(function (textEl) {
+        if (textEl.scrollHeight <= 230) return;
+        textEl.classList.add('is-long');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fb-text-toggle';
+        btn.textContent = 'Leggi tutto';
+        btn.setAttribute('aria-expanded', 'false');
+        btn.addEventListener('click', function () {
+            var expanded = textEl.classList.toggle('expanded');
+            btn.textContent = expanded ? 'Mostra meno' : 'Leggi tutto';
+            btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        });
+        textEl.parentNode.insertBefore(btn, textEl.nextSibling);
+    });
 
 });

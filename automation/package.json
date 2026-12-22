@@ -1,0 +1,18 @@
+{
+  "name": "pl-capracotta-facebook-feed",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Aggiornamento automatico del feed Facebook nella homepage di Pro Loco Capracotta",
+  "scripts": {
+    "update": "node update-feed.mjs",
+    "upload": "node upload-ftp.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "basic-ftp": "^6.2.6",
+    "playwright": "^1.66.1"
+  }
+}

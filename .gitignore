@@ -1,0 +1,4 @@
+# Dipendenze automazione (installate da GitHub Actions con npm ci)
+automation/node_modules/
+automation/*.log
+*.part

@@ -1,0 +1,64 @@
+name: Aggiorna feed Facebook
+
+on:
+  schedule:
+    # Ogni giorno alle 06:15 UTC (07:15/08:15 ora italiana)
+    - cron: "15 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: facebook-feed
+  cancel-in-progress: false
+
+jobs:
+  update-facebook-feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "automation/package-lock.json"
+
+      - name: Installa dipendenze
+        working-directory: automation
+        run: npm ci
+
+      - name: Installa Chromium per Playwright
+        working-directory: automation
+        run: npx playwright install --with-deps chromium
+
+      - name: Aggiorna feed Facebook (testo + foto)
+        working-directory: automation
+        run: node update-feed.mjs
+
+      - name: Carica su FTP i file aggiornati
+        working-directory: automation
+        env:
+          FTP_HOST: ftp.prolococapracotta.com
+          FTP_USER: prolococapracotta.com
+          FTP_PASS: ${{ secrets.FTP_PASS }}
+        run: node upload-ftp.mjs
+
+      - name: Commit e push delle modifiche
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html assets/images/facebook
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica da committare."
+            exit 0
+          fi
+          git commit -m "Aggiornamento automatico feed Facebook ($(date -u +%Y-%m-%d))"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
