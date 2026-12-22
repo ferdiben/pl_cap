@@ -547,4 +547,137 @@ document.addEventListener('DOMContentLoaded', function () {
         updateSlide(0);
     });
 
+    /* ------------------------------------------------------------------ */
+    /* 7. GALLERIA FOTOGRAFICA – slideshow in evidenza / anteprima album  */
+    /* ------------------------------------------------------------------ */
+    var galleryHeroes = document.querySelectorAll('[data-gallery-slider]');
+    galleryHeroes.forEach(function (root) {
+        var slides = Array.prototype.slice.call(root.querySelectorAll('.gallery-hero-slide'));
+        var dots = Array.prototype.slice.call(root.querySelectorAll('.gallery-hero-dot'));
+        var prevBtn = root.querySelector('.gallery-hero-nav.prev');
+        var nextBtn = root.querySelector('.gallery-hero-nav.next');
+        var counter = root.querySelector('.gallery-hero-counter');
+        if (slides.length === 0) return;
+        if (slides.length === 1) {
+            root.classList.add('single');
+            slides[0].classList.add('is-active');
+            return;
+        }
+
+        var heroIndex = 0;
+        var heroTimer = null;
+        var justSwiped = false;
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function showHeroSlide(index, isUser) {
+            heroIndex = (index + slides.length) % slides.length;
+            slides.forEach(function (slide, i) {
+                slide.classList.toggle('is-active', i === heroIndex);
+            });
+            dots.forEach(function (dot, i) {
+                dot.classList.toggle('active', i === heroIndex);
+                if (i === heroIndex) dot.setAttribute('aria-current', 'true');
+                else dot.removeAttribute('aria-current');
+            });
+            if (counter) counter.textContent = (heroIndex + 1) + ' / ' + slides.length;
+            if (isUser) startHeroAuto();
+        }
+
+        function stopHeroAuto() {
+            if (heroTimer) {
+                clearInterval(heroTimer);
+                heroTimer = null;
+            }
+        }
+
+        function startHeroAuto() {
+            stopHeroAuto();
+            if (reducedMotion) return;
+            heroTimer = setInterval(function () {
+                showHeroSlide(heroIndex + 1, false);
+            }, 6000);
+        }
+
+        function goHero(delta) {
+            showHeroSlide(heroIndex + delta, true);
+        }
+
+        if (prevBtn) {
+            prevBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                goHero(-1);
+            });
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                goHero(1);
+            });
+        }
+        dots.forEach(function (dot, i) {
+            dot.addEventListener('click', function (e) {
+                e.preventDefault();
+                showHeroSlide(i, true);
+            });
+        });
+
+        root.addEventListener('mouseenter', stopHeroAuto);
+        root.addEventListener('mouseleave', startHeroAuto);
+        root.addEventListener('focusin', stopHeroAuto);
+        root.addEventListener('focusout', startHeroAuto);
+        root.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                goHero(-1);
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                goHero(1);
+            }
+        });
+
+        // Swipe orizzontale su touch
+        var touchStartX = null;
+        var touchStartY = null;
+        root.addEventListener('touchstart', function (e) {
+            if (e.touches.length !== 1) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            stopHeroAuto();
+        }, { passive: true });
+        root.addEventListener('touchend', function (e) {
+            if (touchStartX === null) return;
+            var dx = e.changedTouches[0].clientX - touchStartX;
+            var dy = e.changedTouches[0].clientY - touchStartY;
+            touchStartX = null;
+            touchStartY = null;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                justSwiped = true;
+                setTimeout(function () { justSwiped = false; }, 350);
+                goHero(dx < 0 ? 1 : -1);
+            } else {
+                startHeroAuto();
+            }
+        }, { passive: true });
+
+        // Nelle pagine album il click sulla slide apre la foto nel lightbox
+        slides.forEach(function (slide) {
+            if (!slide.hasAttribute('data-gallery-link')) return;
+            slide.addEventListener('click', function (e) {
+                if (justSwiped) {
+                    e.preventDefault();
+                    return;
+                }
+                var gridLinks = root.closest('.entry-content').querySelectorAll('.album-photos .gallery-item a');
+                var idx = parseInt(slide.getAttribute('data-grid-index'), 10);
+                if (gridLinks && gridLinks[idx]) {
+                    e.preventDefault();
+                    gridLinks[idx].click();
+                }
+            });
+        });
+
+        showHeroSlide(0, false);
+        startHeroAuto();
+    });
+
 });
