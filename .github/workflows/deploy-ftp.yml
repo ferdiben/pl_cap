@@ -1,0 +1,48 @@
+name: Deploy sito su FTP
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ftp
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Prepara script di deploy
+        run: |
+          mkdir -p "$RUNNER_TEMP/deploy"
+          cd "$RUNNER_TEMP/deploy"
+          npm init -y >/dev/null 2>&1
+          npm install basic-ftp --no-audit --no-fund
+          curl -fsSL \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github.raw+json" \
+            "https://api.github.com/repos/${{ github.repository }}/contents/automation/deploy-changed.mjs?ref=${{ github.sha }}" \
+            -o deploy-changed.mjs
+
+      - name: Carica su FTP i file modificati
+        env:
+          FTP_HOST: ftp.prolococapracotta.com
+          FTP_USER: prolococapracotta.com
+          FTP_PASS: ${{ secrets.FTP_PASS }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          cd "$RUNNER_TEMP/deploy"
+          node deploy-changed.mjs

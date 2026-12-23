@@ -1,6 +1,7 @@
 # --------------------------------------------------------------------------
 # SITO PRO LOCO CAPRACOTTA – Redirect da WordPress a HTML statico
 # Apache .htaccess
+# Deploy automatico su push: GitHub Actions (.github/workflows/deploy-ftp.yml)
 # --------------------------------------------------------------------------
 
 <IfModule mod_rewrite.c>

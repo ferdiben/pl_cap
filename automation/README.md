@@ -18,6 +18,28 @@ Non usa iframe o embed di Facebook: i post vengono ricreati come contenuto nativ
    post non più presenti nel feed.
 4. Il workflow committa e pusha le modifiche su `main` (solo se ci sono cambiamenti).
 
+## Deploy automatico su push (`deploy-ftp.yml`)
+
+Un secondo workflow, `.github/workflows/deploy-ftp.yml`, parte a ogni push sul branch `main`:
+
+1. confronta il commit precedente con quello appena pushato tramite la GitHub Compare API;
+2. considera solo i file del sito pubblico (esclude `.github/`, `automation/`, `.gitignore`, `README.md`, `SITE_AUDIT.md`);
+3. scarica i file modificati/aggiunti dal commit e li carica via FTP nelle rispettive cartelle;
+4. elimina dal server i file cancellati o i vecchi nomi dei file rinominati.
+
+Non riscarica tutto il sito: carica solo i file cambiati. Usa lo stesso secret `FTP_PASS` del
+workflow Facebook. I commit creati automaticamente dal workflow del feed Facebook non
+innescano un secondo deploy (i push fatti con `GITHUB_TOKEN` non avviano altri workflow).
+
+Per un test manuale senza toccare l'FTP:
+
+```powershell
+$env:DEPLOY_BEFORE = "hash_commit_precedente"
+$env:DEPLOY_AFTER = "hash_commit_nuovo"
+$env:DEPLOY_DRY_RUN = "1"
+node automation/deploy-changed.mjs
+```
+
 ## Configurazione richiesta (una sola volta)
 
 Nel repository GitHub `ferdiben/pl_cap`:
